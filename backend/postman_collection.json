@@ -1,0 +1,404 @@
+{
+  "info": {
+    "name": "Menu Management API",
+    "description": "RESTful API for managing hierarchical menu structures",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "menu_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "parent_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": ["{{base_url}}"],
+          "path": ["health"]
+        },
+        "description": "Check if the server is running"
+      }
+    },
+    {
+      "name": "Get All Menus",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/menus",
+          "host": ["{{base_url}}"],
+          "path": ["api", "menus"]
+        },
+        "description": "Get all menu items in a tree structure"
+      }
+    },
+    {
+      "name": "Get Menu by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/menus/{{menu_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "menus", "{{menu_id}}"]
+        },
+        "description": "Get a single menu item by ID"
+      }
+    },
+    {
+      "name": "Create Root Menu",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set('menu_id', jsonData.data.id);",
+              "    pm.collectionVariables.set('parent_id', jsonData.data.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"System Management\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/menus",
+          "host": ["{{base_url}}"],
+          "path": ["api", "menus"]
+        },
+        "description": "Create a new root level menu"
+      }
+    },
+    {
+      "name": "Create Child Menu",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.collectionVariables.set('menu_id', jsonData.data.id);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"User Management\",\n  \"parent_id\": \"{{parent_id}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/menus",
+          "host": ["{{base_url}}"],
+          "path": ["api", "menus"]
+        },
+        "description": "Create a new child menu under a parent"
+      }
+    },
+    {
+      "name": "Update Menu",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated System Management\",\n  \"parent_id\": null\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/menus/{{menu_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "menus", "{{menu_id}}"]
+        },
+        "description": "Update an existing menu item"
+      }
+    },
+    {
+      "name": "Move Menu to Different Parent",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"new_parent_id\": \"{{parent_id}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/menus/{{menu_id}}/move",
+          "host": ["{{base_url}}"],
+          "path": ["api", "menus", "{{menu_id}}", "move"]
+        },
+        "description": "Move a menu item to a different parent"
+      }
+    },
+    {
+      "name": "Move Menu to Root Level",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"new_parent_id\": null\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/menus/{{menu_id}}/move",
+          "host": ["{{base_url}}"],
+          "path": ["api", "menus", "{{menu_id}}", "move"]
+        },
+        "description": "Move a menu item to root level (no parent)"
+      }
+    },
+    {
+      "name": "Reorder Menu",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"new_order_index\": 0\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/menus/{{menu_id}}/reorder",
+          "host": ["{{base_url}}"],
+          "path": ["api", "menus", "{{menu_id}}", "reorder"]
+        },
+        "description": "Reorder a menu item within the same level"
+      }
+    },
+    {
+      "name": "Delete Menu",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/menus/{{menu_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "menus", "{{menu_id}}"]
+        },
+        "description": "Delete a menu item and all its children"
+      }
+    },
+    {
+      "name": "Test Scenarios",
+      "item": [
+        {
+          "name": "Scenario 1: Create Menu Hierarchy",
+          "item": [
+            {
+              "name": "1. Create System Management",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 201', function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test('Response has correct structure', function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData).to.have.property('message');",
+                      "    pm.expect(jsonData).to.have.property('data');",
+                      "    pm.expect(jsonData.data).to.have.property('id');",
+                      "    pm.expect(jsonData.data.name).to.eql('System Management');",
+                      "    pm.expect(jsonData.data.depth).to.eql(0);",
+                      "    pm.collectionVariables.set('system_mgmt_id', jsonData.data.id);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"System Management\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/menus",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "menus"]
+                }
+              }
+            },
+            {
+              "name": "2. Create User Management",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 201', function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test('Child menu has correct depth', function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.depth).to.eql(1);",
+                      "    pm.collectionVariables.set('user_mgmt_id', jsonData.data.id);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"User Management\",\n  \"parent_id\": \"{{system_mgmt_id}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/menus",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "menus"]
+                }
+              }
+            },
+            {
+              "name": "3. Create User List",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 201', function () {",
+                      "    pm.response.to.have.status(201);",
+                      "});",
+                      "",
+                      "pm.test('Sub-child menu has correct depth', function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data.depth).to.eql(2);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"User List\",\n  \"parent_id\": \"{{user_mgmt_id}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/menus",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "menus"]
+                }
+              }
+            },
+            {
+              "name": "4. Verify Tree Structure",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test('Status code is 200', function () {",
+                      "    pm.response.to.have.status(200);",
+                      "});",
+                      "",
+                      "pm.test('Tree structure is correct', function () {",
+                      "    var jsonData = pm.response.json();",
+                      "    pm.expect(jsonData.data).to.be.an('array');",
+                      "    pm.expect(jsonData.data.length).to.be.greaterThan(0);",
+                      "});"
+                    ],
+                    "type": "text/javascript"
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/menus",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "menus"]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+

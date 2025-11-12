@@ -1,0 +1,79 @@
+### Health Check
+GET http://localhost:3000/health
+
+### Get All Menus (Tree Structure)
+GET http://localhost:3000/api/menus
+
+### Create Root Menu 1
+POST http://localhost:3000/api/menus
+Content-Type: application/json
+
+{
+  "name": "System Management"
+}
+
+### Create Root Menu 2
+POST http://localhost:3000/api/menus
+Content-Type: application/json
+
+{
+  "name": "Dashboard"
+}
+
+### Create Child Menu (replace parent_id with actual UUID from previous response)
+POST http://localhost:3000/api/menus
+Content-Type: application/json
+
+{
+  "name": "User Management",
+  "parent_id": "REPLACE_WITH_SYSTEM_MANAGEMENT_ID"
+}
+
+### Create Sub-Child Menu
+POST http://localhost:3000/api/menus
+Content-Type: application/json
+
+{
+  "name": "User List",
+  "parent_id": "REPLACE_WITH_USER_MANAGEMENT_ID"
+}
+
+### Get Single Menu by ID
+GET http://localhost:3000/api/menus/REPLACE_WITH_MENU_ID
+
+### Update Menu
+PUT http://localhost:3000/api/menus/REPLACE_WITH_MENU_ID
+Content-Type: application/json
+
+{
+  "name": "Updated Menu Name",
+  "parent_id": null
+}
+
+### Move Menu to Different Parent
+PATCH http://localhost:3000/api/menus/REPLACE_WITH_MENU_ID/move
+Content-Type: application/json
+
+{
+  "new_parent_id": "REPLACE_WITH_NEW_PARENT_ID"
+}
+
+### Move Menu to Root Level (set parent to null)
+PATCH http://localhost:3000/api/menus/REPLACE_WITH_MENU_ID/move
+Content-Type: application/json
+
+{
+  "new_parent_id": null
+}
+
+### Reorder Menu Within Same Level
+PATCH http://localhost:3000/api/menus/REPLACE_WITH_MENU_ID/reorder
+Content-Type: application/json
+
+{
+  "new_order_index": 0
+}
+
+### Delete Menu (will cascade delete all children)
+DELETE http://localhost:3000/api/menus/REPLACE_WITH_MENU_ID
+
